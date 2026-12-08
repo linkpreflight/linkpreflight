@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead link checker API</title>
+<meta name="description" content="A dead link checker API for developers and AI agents. One call returns whether a URL is dead (DNS, refused, timeout, 404/410/5xx), plus redirects, parked-domain and phishing signals.">
+<link rel="canonical" href="https://linkpreflight.dev/dead-link-checker-api/">
+<link rel="alternate" type="text/plain" href="/llms.txt">
+<style>:root{--color-primary:#111;--color-ink:#111;--color-surface:#fff;--color-on-primary:#fff;--color-outline:#666;--color-muted:#555;--color-hover:#333;--color-code-bg:#f3f3f3;--font-sans:system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius-md:6px;--space-xs:4px;--space-sm:6px;--space-md:12px;--space-lg:20px;--space-xl:40px;--space-2xl:48px}body{font:16px/1.55 var(--font-sans);max-width:760px;margin:var(--space-xl) auto;padding:0 var(--space-lg);color:var(--color-ink);background:var(--color-surface)}code,pre{font-family:var(--font-mono);background:var(--color-code-bg);border-radius:var(--radius-md)}pre{padding:var(--space-md);overflow:auto}h1{margin-bottom:0}.sub{color:var(--color-muted);margin-top:var(--space-xs)}a.btn{display:inline-block;background:var(--color-primary);color:var(--color-on-primary);text-decoration:none;border-radius:var(--radius-md);padding:var(--space-sm) var(--space-md);font-weight:600;line-height:1.2}a.btn:hover,a.btn:focus-visible{background:var(--color-hover)}footer{margin-top:var(--space-2xl);color:var(--color-outline);font-size:14px}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": {
+    "@type": "Question",
+    "name": "Dead link checker API",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A dead link checker API is an HTTP endpoint you call with a URL. It tells you whether that URL is dead \u2014 DNS failure, connection refused, timeout, or HTTP 404, 410, or 5xx \u2014 so your code or agent can skip it before fetching or citing the page. LinkPreflight exposes this as one GET request to /v1/preflight, and the JSON it returns includes a dead flag and a dead_reason."
+    }
+  }
+}
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<h1>Dead link checker API</h1>
+<p>A dead link checker API is an HTTP endpoint you call with a URL. It tells you whether that URL is dead — DNS failure, connection refused, timeout, or HTTP 404, 410, or 5xx — so your code or agent can skip it before fetching or citing the page. LinkPreflight exposes this as one GET request to <code>/v1/preflight</code>, and the JSON it returns includes a <code>dead</code> flag and a <code>dead_reason</code>.</p>
+<p>You can try it with curl. This example is free and needs no key:</p>
+<pre>curl "https://linkpreflight.dev/v1/preflight?url=example.com"</pre>
+<p>A live response for <code>example.com</code> (checked 7 December 2026) looks like this. The site is alive, so <code>dead</code> is <code>false</code> and <code>dead_reason</code> is <code>null</code>:</p>
+<pre>{
+  "input": "example.com",
+  "ok": true,
+  "verdict": "ok",
+  "status": 200,
+  "final_url": "https://example.com/",
+  "redirects": [],
+  "redirect_count": 0,
+  "content_type": "text/html; charset=utf-8",
+  "content_length": null,
+  "dead": false,
+  "dead_reason": null,
+  "parked": false,
+  "parked_signals": [],
+  "llms_txt": {
+    "exists": false,
+    "url": null,
+    "status": 404
+  },
+  "safety": {
+    "listed": false,
+    "matches": [],
+    "heuristic_flags": [],
+    "feeds_checked": true,
+    "sources": [
+      "openphish"
+    ]
+  },
+  "elapsed_ms": 70,
+  "checked_at": "2026-12-07T17:34:36.518Z"
+}</pre>
+<p>Read <code>verdict</code> and <code>dead</code>. When the URL is dead, <code>verdict</code> is <code>"dead"</code>, <code>dead</code> is <code>true</code>, and <code>dead_reason</code> names why — for example <code>http_404</code>, <code>dns_not_found</code>, a connection refusal, or a timeout. The same payload also includes the HTTP <code>status</code>, the redirect chain and <code>final_url</code>, parked-domain detection, content type, whether <code>/llms.txt</code> exists, and a phishing flag from the OpenPhish public feed. The API does not extract or store page content, and it refuses private or internal addresses.</p>
+<p>Free: 200 checks/day per IP, no key needed. Need more? A 25,000-check pack costs $10 (prepaid, never expires within 12 months). Start on the <a href="https://linkpreflight.dev/?ref=l10-seo&amp;utm_source=l10-seo">LinkPreflight home page</a>.</p>
+<footer>© 2026 LinkPreflight · <a href="/">Home</a> · <a href="/terms.html">Terms</a> · <a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

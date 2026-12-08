@@ -9,6 +9,9 @@
 ## MCP
 - [Remote MCP endpoint](https://linkpreflight.dev/mcp): Streamable HTTP, tool `preflight(url)`
 
+## Docs
+- [Dead link checker API](https://linkpreflight.dev/dead-link-checker-api/): check whether a URL is dead (DNS, refused, timeout, 404/410/5xx) before an agent fetches it
+
 ## Limits
 - Free: 200 checks/day per IP. Over the limit you get HTTP 429 with `payment_link` for a credit pack. Buy directly: https://buy.stripe.com/5kQ28reB4ar7b5Dbp76g800
 - Private/internal targets are refused (verdict "blocked"). Each hop has a 6 s timeout, with at most 10 redirects.
