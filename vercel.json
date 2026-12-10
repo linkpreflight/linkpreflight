@@ -43,6 +43,28 @@
       "has": [
         {
           "type": "host",
+          "value": "www.linkpreflight.dev"
+        }
+      ],
+      "destination": "https://linkpreflight.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.linkpreflight.dev"
+        }
+      ],
+      "destination": "https://linkpreflight.dev/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "linkpreflight.vercel.app"
         }
       ],
@@ -58,6 +80,11 @@
         }
       ],
       "destination": "https://linkpreflight.dev/:page",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html",
       "permanent": true
     }
   ]
