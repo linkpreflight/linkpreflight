@@ -16,6 +16,9 @@
 - Free: 200 checks/day per IP. Over the limit you get HTTP 429 with `payment_link` for a credit pack. Buy directly: https://buy.stripe.com/5kQ28reB4ar7b5Dbp76g800
 - Private/internal targets are refused (verdict "blocked"). Each hop has a 6 s timeout, with at most 10 redirects.
 
+## Contact
+- Questions or a lost key? Email [hello@linkpreflight.dev](mailto:hello@linkpreflight.dev)
+
 ## Legal
 - [Terms](https://linkpreflight.dev/terms.html): operated by LinkPreflight
 

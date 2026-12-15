@@ -7,6 +7,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,}$/;
 const MAX_AUTO_REFRESH = 20; // about a minute at 3 s each, then stop looping
 const ORIGIN = "https://linkpreflight.dev";
+const SUPPORT = "Questions or a lost key? Email hello@linkpreflight.dev";
 
 export type Delivery = { state: "invalid" } | { state: "pending" } | { state: "ready"; key: string; credits: string };
 
@@ -42,12 +43,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const d = await lookup(sid);
   const baseHeaders = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex" };
   if (u.searchParams.get("format") === "json" || String(req.headers.accept || "").startsWith("application/json")) {
-    const out = d.state === "ready" ? { status: "ready", api_key: d.key, credits: Number(d.credits), ...snippets(d.key) }
-      : d.state === "pending" ? { status: "pending", retry_after_seconds: 3 } : { status: "invalid_session" };
+    const out = d.state === "ready" ? { status: "ready", api_key: d.key, credits: Number(d.credits), ...snippets(d.key), support: SUPPORT }
+      : d.state === "pending" ? { status: "pending", retry_after_seconds: 3, support: SUPPORT } : { status: "invalid_session", support: SUPPORT };
     res.writeHead(d.state === "ready" ? 200 : d.state === "pending" ? 202 : 400, { ...baseHeaders, "content-type": "application/json" });
     return res.end(JSON.stringify(out, null, 2));
   }
   const { body, refresh } = renderBody(d, sid, n);
   res.writeHead(200, { ...baseHeaders, "content-type": "text/html; charset=utf-8" });
-  res.end(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinkPreflight: your key</title>${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ""}<style>body{font:16px system-ui;max-width:640px;margin:40px auto;padding:0 20px}pre{background:#f3f3f3;padding:12px;border-radius:6px;overflow:auto}</style></head><body><h1>LinkPreflight</h1>${body}<p><a href="/">Home</a></p></body></html>`);
+  res.end(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinkPreflight: your key</title>${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ""}<style>body{font:16px system-ui;max-width:640px;margin:40px auto;padding:0 20px}pre{background:#f3f3f3;padding:12px;border-radius:6px;overflow:auto}</style></head><body><h1>LinkPreflight</h1>${body}<p>Questions or a lost key? Email <a href="mailto:hello@linkpreflight.dev">hello@linkpreflight.dev</a></p><p><a href="/">Home</a></p></body></html>`);
 }
