@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { preflight } from "../src/preflight.js";
 import { take, overLimitBody } from "../src/ratelimit.js";
 import { clientIp, send, readJson, bearer } from "../src/http.js";
+import { logApiCall, tierFromKey } from "../src/log.js";
 
 const TOOL = {
   name: "preflight",
@@ -11,6 +12,11 @@ const TOOL = {
   inputSchema: { type: "object", properties: { url: { type: "string", description: "Absolute http(s) URL or bare domain" } }, required: ["url"] },
   annotations: { readOnlyHint: true, openWorldHint: true },
 };
+
+function verdictFromMcp(out: any): string | undefined {
+  const v = out?.result?.structuredContent?.verdict;
+  return typeof v === "string" ? v : undefined;
+}
 
 export async function handle(msg: any, ip: string, key?: string) {
   const { id, method, params } = msg || {};
@@ -38,17 +44,26 @@ export async function handle(msg: any, ip: string, key?: string) {
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method === "OPTIONS") return send(res, 204, {});
-  if (req.method === "GET") return send(res, 405, { error: "SSE not supported; POST JSON-RPC to this endpoint" }, { allow: "POST" });
-  if (req.method === "DELETE") return send(res, 200, {});
-  if (req.method !== "POST") return send(res, 405, {});
+  const key = bearer(req);
+  const tier = tierFromKey(key);
+  const finish = (status: number, body?: unknown, headers: Record<string, string> = {}, verdict?: string | null) => {
+    logApiCall({ endpoint: "/mcp", tier, status, verdict });
+    if (body === undefined) { res.writeHead(status, headers); return res.end(); }
+    return send(res, status, body, headers);
+  };
+  if (req.method === "GET") return finish(405, { error: "SSE not supported; POST JSON-RPC to this endpoint" }, { allow: "POST" });
+  if (req.method === "DELETE") return finish(200, {});
+  if (req.method !== "POST") return finish(405, {});
   let body: any;
-  try { body = await readJson(req); } catch { return send(res, 400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }); }
-  const ip = clientIp(req); const key = bearer(req);
+  try { body = await readJson(req); } catch { return finish(400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }); }
+  const ip = clientIp(req);
   if (Array.isArray(body)) {
     const out = (await Promise.all(body.slice(0, 10).map(m => handle(m, ip, key)))).filter(Boolean);
-    return out.length ? send(res, 200, out) : (res.writeHead(202), res.end());
+    if (!out.length) { logApiCall({ endpoint: "/mcp", tier, status: 202 }); res.writeHead(202); return res.end(); }
+    const verdict = out.map(verdictFromMcp).find(Boolean);
+    return finish(200, out, {}, verdict);
   }
   const out = await handle(body, ip, key);
-  if (!out) { res.writeHead(202); return res.end(); }
-  return send(res, 200, out);
+  if (!out) { logApiCall({ endpoint: "/mcp", tier, status: 202 }); res.writeHead(202); return res.end(); }
+  return finish(200, out, {}, verdictFromMcp(out));
 }

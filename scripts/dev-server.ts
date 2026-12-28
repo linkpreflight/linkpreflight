@@ -8,7 +8,13 @@ http.createServer(async (req, res) => {
   if (p === "/stripe/webhook") return wh(req, res);
   if (p === "/success") return ok(req, res);
   if (p === "/mcp" || p === "/api/mcp") return mcp(req, res);
-  const f = path.join("public", p === "/" ? "index.html" : path.normalize(p).replace(/^\/+/, ""));
-  if (f.startsWith("public") && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html" : "text/plain; charset=utf-8" }); return fs.createReadStream(f).pipe(res); }
+  let rel = p === "/" ? "index.html" : path.normalize(p).replace(/^\/+/, "");
+  let f = path.join("public", rel);
+  if (f.startsWith("public") && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+  if (f.startsWith("public") && fs.existsSync(f) && fs.statSync(f).isFile()) {
+    const type = f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".js") ? "text/javascript; charset=utf-8" : "text/plain; charset=utf-8";
+    res.writeHead(200, { "content-type": type });
+    return fs.createReadStream(f).pipe(res);
+  }
   res.writeHead(404); res.end("not found");
 }).listen(port, () => console.log(`dev on :${port}`));
